@@ -1,20 +1,49 @@
 {
-  "name": "simple-carousel",
-  "version": "0.1.0",
-  "description": "Workshop: HTML/CSS/JS a Web Component con Lit",
+  "name": "@manufosela/simple-carousel",
+  "version": "1.0.0",
+  "description": "Simple accessible carousel Web Component built with Lit. Works with or without JavaScript thanks to slot-based content.",
   "type": "module",
   "main": "simple-carousel.js",
+  "module": "simple-carousel.js",
+  "exports": {
+    ".": "./simple-carousel.js",
+    "./SimpleCarousel.js": "./src/SimpleCarousel.js",
+    "./styles.js": "./src/simple-carousel-styles.js"
+  },
+  "sideEffects": [
+    "./simple-carousel.js"
+  ],
+  "files": [
+    "simple-carousel.js",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "lit",
+    "carousel",
+    "slideshow",
+    "accessible",
+    "a11y"
+  ],
   "scripts": {
     "start": "web-dev-server --app-index demo/index.html --node-resolve --open --watch",
     "test": "web-test-runner \"test/**/*.test.js\" --node-resolve",
-    "test:watch": "web-test-runner \"test/**/*.test.js\" --node-resolve --watch"
+    "test:watch": "web-test-runner \"test/**/*.test.js\" --node-resolve --watch",
+    "prepublishOnly": "npm test",
+    "publish:dry": "npm publish --dry-run --access public"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/manufosela/workshop-make-a-simple-carousel-lit-element-web-component"
+    "url": "git+https://github.com/manufosela/workshop-make-a-simple-carousel-lit-element-web-component.git"
   },
   "author": "manufosela",
   "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "lit": "^3.2.0"
   },
