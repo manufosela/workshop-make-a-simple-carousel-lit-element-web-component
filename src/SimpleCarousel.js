@@ -22,6 +22,12 @@ export class SimpleCarousel extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     this.#readItems();
+    this.addEventListener('keydown', this.#onKeydown);
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener('keydown', this.#onKeydown);
+    super.disconnectedCallback();
   }
 
   #readItems() {
@@ -35,6 +41,16 @@ export class SimpleCarousel extends LitElement {
     });
   }
 
+  #onKeydown = (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      this.#show(this.currentIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      this.#show(this.currentIndex + 1);
+    }
+  };
+
   #show(index) {
     if (this.numImages === 0) return;
     this.currentIndex = (index + this.numImages) % this.numImages;
@@ -46,26 +62,54 @@ export class SimpleCarousel extends LitElement {
     }
     const current = this.items[this.currentIndex];
     return html`
-      <div class="carousel">
-        <div class="arrow-left" @click=${() => this.#show(this.currentIndex - 1)}>
-          <span class="arrow">&#x2039;</span>
-        </div>
-        <img src=${current.src} alt=${current.description} />
-        <div class="arrow-right" @click=${() => this.#show(this.currentIndex + 1)}>
-          <span class="arrow">&#x203A;</span>
-        </div>
-        <div class="indicators">
+      <section
+        class="carousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Image carousel"
+        tabindex="0"
+      >
+        <button
+          class="arrow arrow-left"
+          type="button"
+          aria-label="Previous image"
+          @click=${() => this.#show(this.currentIndex - 1)}
+        >
+          &#x2039;
+        </button>
+        <img
+          src=${current.src}
+          alt=${current.description}
+          aria-live="polite"
+        />
+        <button
+          class="arrow arrow-right"
+          type="button"
+          aria-label="Next image"
+          @click=${() => this.#show(this.currentIndex + 1)}
+        >
+          &#x203A;
+        </button>
+        <div
+          class="indicators"
+          role="tablist"
+          aria-label="Choose image"
+        >
           ${this.items.map(
             (_, i) => html`
-              <span
+              <button
+                type="button"
+                role="tab"
+                aria-label=${`Image ${i + 1} of ${this.numImages}`}
+                aria-selected=${i === this.currentIndex}
                 class=${i === this.currentIndex ? 'active' : ''}
                 @click=${() => this.#show(i)}
-              ></span>
+              ></button>
             `
           )}
         </div>
-      </div>
-      <p class="description">${current.description}</p>
+      </section>
+      <p class="description" aria-live="polite">${current.description}</p>
       <div hidden><slot name="items"></slot></div>
     `;
   }
