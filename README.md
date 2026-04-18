@@ -1,60 +1,41 @@
-# Paso 1 — De Vanilla a Web Component con Lit
+# Paso 2 — Configurable por atributos
 
-En el paso anterior teníamos un carrusel en HTML/CSS/JS sin encapsular. Aquí lo convertimos en un **Custom Element** usando [Lit 3](https://lit.dev).
+En paso1 el componente tenía las imágenes hardcodeadas. Aquí lo hacemos **configurable**: las imágenes se pasan al componente desde fuera.
 
-## Cambios respecto a paso0
+## Cambios respecto a paso1
 
-- Se añade `package.json` con `lit@3` y `@web/dev-server`.
-- El HTML del carrusel pasa a vivir dentro del método `render()` del componente.
-- El CSS pasa a `src/simple-carousel-styles.js` como un literal `css\`\``.
-- La lógica de navegación pasa a ser métodos del componente.
-- Todo queda encapsulado en el **Shadow DOM**.
+- Nueva propiedad `imagePath` (atributo `image-path`): ruta base donde viven las imágenes.
+- Nueva propiedad `images` (atributo `images`): array de nombres de fichero.
+- Se añade el getter `numImages` derivado.
+- El método `#src(index)` compone la URL combinando `imagePath` + nombre.
+- Se añade un estado vacío (`No images`) cuando no se pasan imágenes.
 
-## Estructura
-
-```
-.
-├── simple-carousel.js           # registra <simple-carousel>
-├── src/
-│   ├── SimpleCarousel.js        # clase del componente
-│   └── simple-carousel-styles.js
-├── demo/
-│   ├── index.html               # página demo
-│   └── images/
-├── package.json
-└── README.md
-```
-
-## Cómo ejecutarlo
-
-```bash
-npm install
-npm start
-```
-
-Abre `http://localhost:8000/demo/` (o lo que abra el dev-server).
-
-## ⚠️ Problema que surge en este paso
-
-Abre las DevTools y mira el panel **Elements**. Verás:
+## Uso
 
 ```html
-<simple-carousel>
-  #shadow-root (open)
-    <div class="carousel">
-      <img src="./images/1.jpg" alt="Carousel Image">
-      ...
+<simple-carousel
+  image-path="./images/"
+  images='["1.jpg","2.webp","3.webp","4.jpg","5.webp","6.webp"]'
+></simple-carousel>
 ```
 
-**Todo el contenido del carrusel vive dentro del Shadow DOM.** Eso significa:
+## ⚠️ El mismo problema sigue ahí (y empeora)
 
-- **Google y otros buscadores no indexan** el contenido (no pueden atravesar shadow roots con facilidad).
-- Los lectores de pantalla ven una caja opaca.
-- No hay forma de que el consumidor del componente inyecte sus propias imágenes sin tocar la clase.
+Mira el HTML renderizado en el DOM. El atributo `images` es un JSON stringificado. Esto significa:
 
-Aquí es donde se queda mucha gente: "ya tengo mi Web Component, ¡funciona!". Pero nos hemos cargado dos cosas importantes: **SEO y accesibilidad del contenido**.
+1. **Sin JS, no hay nada.** Si el navegador desactiva JavaScript o el bundle aún no ha cargado, el usuario ve vacío. Ya no es HTML, es una instrucción para un programa.
+2. **Buscadores:** el crawler ve `<simple-carousel>` y un atributo con JSON. No hay `<img>` en el HTML hasta que JS lo renderice dentro del Shadow DOM.
+3. **Accesibilidad:** los lectores de pantalla leen el DOM real. Si no pueden atravesar el shadow root o JS tarda, no hay contenido accesible.
+4. **Copy-paste imposible:** no puedes arrastrar una imagen del carrusel a otro sitio, ni abrirla en nueva pestaña desde el HTML plano.
 
-Los siguientes pasos se dedican a resolverlo.
+Es decir: hemos mejorado la reutilización del componente (configurable), pero **hemos empeorado la indexabilidad y la resiliencia**. El contenido depende 100% de JS.
+
+## Ejercicio opcional
+
+- Convierte `imagePath` en un atributo que acepte rutas relativas y absolutas.
+- ¿Qué pasa si `images` tiene sólo una imagen? ¿Y cero? ¿Y 50?
+
+En el siguiente paso empezamos a usar `<slot>` para que el consumidor inyecte contenido **real** dentro del componente.
 
 ---
 

@@ -1,43 +1,50 @@
 import { LitElement, html } from 'lit';
 import { simpleCarouselStyles } from './simple-carousel-styles.js';
 
-const IMAGES = [
-  './images/1.jpg',
-  './images/2.webp',
-  './images/3.webp',
-  './images/4.jpg',
-  './images/5.webp',
-  './images/6.webp',
-];
-
 export class SimpleCarousel extends LitElement {
   static styles = simpleCarouselStyles;
 
   static properties = {
+    imagePath: { type: String, attribute: 'image-path' },
+    images: { type: Array },
     currentIndex: { state: true },
   };
 
   constructor() {
     super();
+    this.imagePath = '';
+    this.images = [];
     this.currentIndex = 0;
   }
 
+  get numImages() {
+    return this.images.length;
+  }
+
+  #src(index) {
+    return `${this.imagePath}${this.images[index]}`;
+  }
+
   #show(index) {
-    this.currentIndex = (index + IMAGES.length) % IMAGES.length;
+    if (this.numImages === 0) return;
+    this.currentIndex = (index + this.numImages) % this.numImages;
   }
 
   render() {
+    if (this.numImages === 0) {
+      return html`<p>No images</p>`;
+    }
     return html`
       <div class="carousel">
         <div class="arrow-left" @click=${() => this.#show(this.currentIndex - 1)}>
           <span class="arrow">&#x2039;</span>
         </div>
-        <img src=${IMAGES[this.currentIndex]} alt="Carousel Image" />
+        <img src=${this.#src(this.currentIndex)} alt="Carousel Image" />
         <div class="arrow-right" @click=${() => this.#show(this.currentIndex + 1)}>
           <span class="arrow">&#x203A;</span>
         </div>
         <div class="indicators">
-          ${IMAGES.map(
+          ${this.images.map(
             (_, i) => html`
               <span
                 class=${i === this.currentIndex ? 'active' : ''}
