@@ -5,7 +5,7 @@ export const wcNameStyles = css`
     display: block;
     --default-main-color: #ff7900;
   }
-  .simple-carousel {
+  .carousel {
     background-color: inherit;
     color: var(--main-color, var(--default-main-color));
   }

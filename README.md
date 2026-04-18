@@ -1,6 +1,9 @@
 # Web-component `simple-carousel`
 Ejercicio de como convertir un `carousel de imagenes` hecho con Vanilla Javascript en un web-component refactorizando, añadiendo funcionalidad y caracteristicas y haciendolo accesible e indexable por buscadores.
 
+## Vídeo del workshop
+Puedes ver la grabación completa del workshop aquí: [https://www.youtube.com/watch?v=VAhQRA9NurA](https://www.youtube.com/watch?v=VAhQRA9NurA)
+
 
 ## Paso 0
 Lo primero será clonar el repositorio y colocarse en la rama paso1.

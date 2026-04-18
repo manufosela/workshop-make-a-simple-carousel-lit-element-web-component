@@ -74,22 +74,20 @@ export class SimpleCarousel extends LitElement {
 
     this._goToLeft = this._goToLeft.bind(this);
     this._goToRight = this._goToRight.bind(this);
+  }
 
-    this.counter = 0;
-  }  
-  
+
   getCarouselData() {
-    console.log('entra');
     const carouselDataHTML = [...this.querySelectorAll('ul[slot="images-data"] li')];
     if (carouselDataHTML.length) {
-      carouselDataHTML.reduce((acc, el) => {
+      carouselDataHTML.forEach((el) => {
         const imgHTML = el.querySelector('[name="imagen"]');
-        const descHTML = el.querySelector('[name="description"');
+        const descHTML = el.querySelector('[name="description"]');
         this.carouselData.push({
-          'image': imgHTML.src,
-          'description': descHTML.textContent
+          image: imgHTML.src,
+          description: descHTML.textContent,
         });
-      }, this.carouselData);
+      });
 
       this.numImages = this.carouselData.length;
       this.currentImage = this.carouselData[this.currentIndex].image;
@@ -112,7 +110,6 @@ export class SimpleCarousel extends LitElement {
   }
 
   firstUpdated() {
-    this.counter++;
     super.firstUpdated();
     this.arrowLeft = this.shadowRoot.querySelector('.arrow-left');
     this.arrowRight = this.shadowRoot.querySelector('.arrow-right');
@@ -121,13 +118,13 @@ export class SimpleCarousel extends LitElement {
     this.arrowLeft.addEventListener('click', this._goToLeft);
     this.arrowRight.addEventListener('click', this._goToRight);
 
-    this.onkeydown = function(e) {
-      if (e.keyCode === 13 && this.activeElement) {
-        this.activeElement.click();
+    this.onkeydown = (e) => {
+      if (e.key === 'Enter' && document.activeElement) {
+        document.activeElement.click();
       }
     };
 
-    if (this.delay > 0) {
+    if (this.secondsDelay > 0) {
       this.toggleAutoPlay();
     }
   }
@@ -167,7 +164,7 @@ export class SimpleCarousel extends LitElement {
 
   goTo(e) {
     this.deactivateIndicator();
-    this.currentIndex = e.target.dataset.position;
+    this.currentIndex = Number(e.target.dataset.position);
     this.activateIndicator();
     this.currentImage = this.carouselData[this.currentIndex].image;
     this.currentDescription = this.carouselData[this.currentIndex].description;
@@ -198,22 +195,22 @@ export class SimpleCarousel extends LitElement {
 
   render() {
     return html`
-      <div class="carousel" aria-hidden="true">
+      <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Image carousel">
         <div class="arrow-left">
-          <button tabindex="0" class="arrow">&#x2039;</button>
+          <button tabindex="0" class="arrow" aria-label="Previous image">&#x2039;</button>
         </div>
-        <img src="${this.currentImage}" alt="Carousel Image ${this.currentImage}">
+        <img src="${this.currentImage}" alt="${this.currentDescription}">
         <div class="arrow-right">
-          <button tabindex="0" class="arrow">&#x203A;</button>
+          <button tabindex="0" class="arrow" aria-label="Next image">&#x203A;</button>
         </div>
-        <nav class="controls">
-        ${this.secondsDelay && html`
-          <button class="control" tabindex="0" @click="${this.toggleAutoPlay}">
-            <div id="control" class="play" role="button"></div>
+        <nav class="controls" aria-label="Playback controls">
+        ${this.secondsDelay > 0 ? html`
+          <button class="control" tabindex="0" aria-label="Toggle autoplay" @click="${this.toggleAutoPlay}">
+            <div id="control" class="play" aria-hidden="true"></div>
           </button>
-        `}
+        ` : ''}
         </nav>
-        <nav class="indicators">
+        <nav class="indicators" aria-label="Choose image">
           ${this._circleSpan()}
         </nav>
       </div>

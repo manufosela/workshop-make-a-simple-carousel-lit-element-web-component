@@ -10,7 +10,7 @@ describe("SimpleCarousel", () => {
         <simple-carousel></simple-carousel>
       `
     );
-    const base = el.shadowRoot.querySelector(".simple-carousel");
+    const base = el.shadowRoot.querySelector(".carousel");
 
     expect(base).not.to.be.null;
     expect(el).dom.to.equalSnapshot();
