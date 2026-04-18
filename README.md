@@ -1,38 +1,49 @@
-# Paso 6 — Autoplay
+# Paso 7 — Tests funcionales con `@web/test-runner`
 
-Pasar imágenes automáticamente cada N segundos, con un botón de play/pausa.
+Un componente sin tests es un componente frágil. Aquí añadimos una suite que cubre render, interacción, autoplay, accesibilidad y slot projection.
 
-## Cambios respecto a paso5
+## Cambios respecto a paso6
 
-- Nueva propiedad `secondsDelay` (atributo `seconds-delay`). Si es `> 0`, el carrusel arranca en autoplay.
-- Estado interno `playing` para saber si está corriendo.
-- `#play()`, `#stop()` y `#toggle()` controlan un `setInterval`.
-- Botón de control con icono `play`/`stop` según el estado. Usa `aria-pressed` para transmitir el estado al lector de pantalla.
-- `disconnectedCallback()` llama a `#stop()` para no dejar intervalos colgados.
+- Nuevas dev dependencies: `@web/test-runner` y `@open-wc/testing`.
+- `test/simple-carousel.test.js` con 11 tests.
+- `web-test-runner.config.mjs` con la configuración mínima.
+- Scripts `test` y `test:watch` en `package.json`.
 
-## Uso
+## Cómo correrlos
 
-```html
-<!-- Sin autoplay (como en paso 5) -->
-<simple-carousel>...</simple-carousel>
-
-<!-- Con autoplay cada 3 segundos y botón de pausa -->
-<simple-carousel seconds-delay="3">...</simple-carousel>
+```bash
+npm install
+npm test          # una pasada
+npm run test:watch  # modo watch
 ```
 
-## Detalles
+## Qué cubren los tests
 
-- Si `secondsDelay` es 0 o no se pasa, el botón de control **no se renderiza** y el componente se comporta igual que en paso 5.
-- El botón de control alterna la clase `play`/`stop` que pinta el icono con CSS puro (no imágenes).
-- `aria-pressed="true"` cuando está corriendo: los lectores de pantalla dirán "pause autoplay, pressed".
+- **Render inicial**: al montar, se ve la primera imagen con su `alt`.
+- **Light DOM indexable**: el `<ul slot="items">` sigue accesible desde `querySelector` (SEO).
+- **Navegación por flechas**: `arrow-right` avanza, `arrow-left` hace wrap al final.
+- **Indicadores**: click en un indicador salta a esa imagen y marca `aria-selected="true"`.
+- **Teclado**: `ArrowLeft` / `ArrowRight` cambian de imagen.
+- **Autoplay off**: sin `seconds-delay`, el botón de control no se renderiza.
+- **Autoplay on**: con `seconds-delay`, el carrusel avanza solo y `playing=true`.
+- **Pausa**: al clicar el botón de control, `playing=false` y deja de avanzar.
+- **Región con nombre accesible**: `role="region"`, `aria-roledescription="carousel"`, `aria-label`.
+- **A11y automática**: `expect(el).to.be.accessible()` (axe-core integrado en @open-wc/testing).
 
-## Mejoras posibles (no implementadas aquí)
+## Detalles técnicos
 
-- Pausar al hacer hover o focus.
-- `prefers-reduced-motion: reduce` → no arrancar autoplay aunque se pida.
-- Exponer un evento `carousel-change` con el índice actual.
+- `@open-wc/testing` da `fixture`, `expect`, `html` y un matcher `to.be.accessible()` que corre axe-core.
+- Al declarar `<ul slot="items">` dentro del `fixture`, el componente lo ve en su light DOM igual que en producción.
+- Los `alt` usan valores cortos ("Alpha", "Bravo") para que los asserts sean triviales.
+- Los tests de autoplay usan `seconds-delay="0.1"` (100ms) y `aTimeout(250)` para no alargar la suite.
 
-Siguiente paso: tests automatizados.
+## Ejercicios propuestos
+
+- Añade un test que compruebe que `disconnectedCallback` detiene el autoplay.
+- Añade un test que compruebe que un carrusel vacío (sin `<ul>`) renderiza `No images` sin romperse.
+- Añade un snapshot test con `dom.to.equalSnapshot()`.
+
+Último paso: empaquetar y publicar el componente como paquete npm.
 
 ---
 
