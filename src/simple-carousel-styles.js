@@ -98,4 +98,42 @@ export const simpleCarouselStyles = css`
     font-size: 1.1rem;
     color: inherit;
   }
+
+  .control {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .control:focus-visible {
+    outline: 3px solid #4fc355;
+    outline-offset: 2px;
+  }
+
+  .control.play::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid #222;
+    margin-left: 2px;
+  }
+
+  .control.stop::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: #222;
+    border-radius: 1px;
+  }
 `;

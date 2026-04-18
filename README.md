@@ -1,32 +1,38 @@
-# Paso 5 — Accesibilidad
+# Paso 6 — Autoplay
 
-El contenido ya es indexable (paso 4). Ahora hacemos el componente usable con teclado y con lectores de pantalla.
+Pasar imágenes automáticamente cada N segundos, con un botón de play/pausa.
 
-## Cambios respecto a paso4
+## Cambios respecto a paso5
 
-- **Semántica correcta:** los `<div>`/`<span>` con `@click` pasan a ser `<button type="button">`. Enter y Espacio ya funcionan sin código extra.
-- **Rol del contenedor:** `<section role="region" aria-roledescription="carousel" aria-label="Image carousel">`.
-- **Labels en los controles:** `aria-label="Previous image"` / `"Next image"` / `"Image N of M"`.
-- **Indicadores como tablist:** `role="tablist"` + `role="tab"` + `aria-selected` en cada botón.
-- **Navegación por teclado:** `ArrowLeft` / `ArrowRight` cambian de imagen. El contenedor es focuseable con `tabindex="0"`.
-- **Live region:** la descripción tiene `aria-live="polite"` para que los lectores de pantalla anuncien el cambio al navegar.
-- **Focus visible:** `:focus-visible` con contorno en los controles y el contenedor.
+- Nueva propiedad `secondsDelay` (atributo `seconds-delay`). Si es `> 0`, el carrusel arranca en autoplay.
+- Estado interno `playing` para saber si está corriendo.
+- `#play()`, `#stop()` y `#toggle()` controlan un `setInterval`.
+- Botón de control con icono `play`/`stop` según el estado. Usa `aria-pressed` para transmitir el estado al lector de pantalla.
+- `disconnectedCallback()` llama a `#stop()` para no dejar intervalos colgados.
 
-## Checks que puedes hacer
+## Uso
 
-- Tab llega a las flechas, a los indicadores y al contenedor.
-- Con el contenedor enfocado, `←` y `→` cambian de imagen.
-- Espacio/Enter sobre cualquier botón lo activan.
-- Con NVDA/VoiceOver activo, al llegar al componente se anuncia "Image carousel, carousel, region" y al pulsar flechas se lee la nueva descripción.
-- Con JS desactivado, las imágenes y sus `alt` siguen visibles en el light DOM (herencia de paso 4).
+```html
+<!-- Sin autoplay (como en paso 5) -->
+<simple-carousel>...</simple-carousel>
 
-## Detalles a observar
+<!-- Con autoplay cada 3 segundos y botón de pausa -->
+<simple-carousel seconds-delay="3">...</simple-carousel>
+```
 
-- Los `<button>` dentro del shadow DOM no rompen la accesibilidad: los lectores de pantalla sí atraviesan el shadow root en este caso concreto porque el propio host está en el árbol accesible.
-- El `aria-live="polite"` en la descripción **y** en la imagen puede duplicar anuncios en algunos lectores. Si te molesta, quita uno y decide cuál prefieres que se lea.
-- El contenedor focuseable (`tabindex="0"`) es opcional: si prefieres que las flechas sólo funcionen cuando un control tiene foco, elimina el `tabindex` y el `keydown` global.
+## Detalles
 
-En el siguiente paso: autoplay con control de play/stop.
+- Si `secondsDelay` es 0 o no se pasa, el botón de control **no se renderiza** y el componente se comporta igual que en paso 5.
+- El botón de control alterna la clase `play`/`stop` que pinta el icono con CSS puro (no imágenes).
+- `aria-pressed="true"` cuando está corriendo: los lectores de pantalla dirán "pause autoplay, pressed".
+
+## Mejoras posibles (no implementadas aquí)
+
+- Pausar al hacer hover o focus.
+- `prefers-reduced-motion: reduce` → no arrancar autoplay aunque se pida.
+- Exponer un evento `carousel-change` con el índice actual.
+
+Siguiente paso: tests automatizados.
 
 ---
 

@@ -5,28 +5,41 @@ export class SimpleCarousel extends LitElement {
   static styles = simpleCarouselStyles;
 
   static properties = {
+    secondsDelay: { type: Number, attribute: 'seconds-delay' },
     items: { state: true },
     currentIndex: { state: true },
+    playing: { state: true },
   };
 
   constructor() {
     super();
+    this.secondsDelay = 0;
     this.items = [];
     this.currentIndex = 0;
+    this.playing = false;
+    this.intervalId = null;
   }
 
   get numImages() {
     return this.items.length;
   }
 
+  get hasAutoplay() {
+    return this.secondsDelay > 0;
+  }
+
   connectedCallback() {
     super.connectedCallback();
     this.#readItems();
     this.addEventListener('keydown', this.#onKeydown);
+    if (this.hasAutoplay) {
+      this.#play();
+    }
   }
 
   disconnectedCallback() {
     this.removeEventListener('keydown', this.#onKeydown);
+    this.#stop();
     super.disconnectedCallback();
   }
 
@@ -54,6 +67,31 @@ export class SimpleCarousel extends LitElement {
   #show(index) {
     if (this.numImages === 0) return;
     this.currentIndex = (index + this.numImages) % this.numImages;
+  }
+
+  #play() {
+    if (!this.hasAutoplay || this.intervalId) return;
+    this.intervalId = setInterval(
+      () => this.#show(this.currentIndex + 1),
+      this.secondsDelay * 1000
+    );
+    this.playing = true;
+  }
+
+  #stop() {
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+    this.playing = false;
+  }
+
+  #toggle() {
+    if (this.playing) {
+      this.#stop();
+    } else {
+      this.#play();
+    }
   }
 
   render() {
@@ -90,6 +128,17 @@ export class SimpleCarousel extends LitElement {
         >
           &#x203A;
         </button>
+        ${this.hasAutoplay
+          ? html`
+              <button
+                class="control ${this.playing ? 'stop' : 'play'}"
+                type="button"
+                aria-label=${this.playing ? 'Pause autoplay' : 'Start autoplay'}
+                aria-pressed=${this.playing}
+                @click=${() => this.#toggle()}
+              ></button>
+            `
+          : ''}
         <div
           class="indicators"
           role="tablist"
