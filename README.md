@@ -1,44 +1,60 @@
-# Paso 0 — Carrusel en Vanilla JS
+# Paso 1 — De Vanilla a Web Component con Lit
 
-Punto de partida del workshop. Un carrusel clásico hecho con HTML, CSS y JavaScript sin dependencias, sin build, sin framework.
+En el paso anterior teníamos un carrusel en HTML/CSS/JS sin encapsular. Aquí lo convertimos en un **Custom Element** usando [Lit 3](https://lit.dev).
 
-## Qué hay aquí
+## Cambios respecto a paso0
 
-- `index.html` — estructura del carrusel.
-- `styles.css` — estilos.
-- `carousel.js` — navegación (flechas e indicadores).
-- `images/` — imágenes del carrusel.
+- Se añade `package.json` con `lit@3` y `@web/dev-server`.
+- El HTML del carrusel pasa a vivir dentro del método `render()` del componente.
+- El CSS pasa a `src/simple-carousel-styles.js` como un literal `css\`\``.
+- La lógica de navegación pasa a ser métodos del componente.
+- Todo queda encapsulado en el **Shadow DOM**.
+
+## Estructura
+
+```
+.
+├── simple-carousel.js           # registra <simple-carousel>
+├── src/
+│   ├── SimpleCarousel.js        # clase del componente
+│   └── simple-carousel-styles.js
+├── demo/
+│   ├── index.html               # página demo
+│   └── images/
+├── package.json
+└── README.md
+```
 
 ## Cómo ejecutarlo
 
-Necesitas un servidor estático local (no vale abrir el fichero con `file://` por las restricciones de carga de recursos).
-
-Con Python:
-
 ```bash
-python3 -m http.server 8081
+npm install
+npm start
 ```
 
-O con Node (sin instalar nada):
+Abre `http://localhost:8000/demo/` (o lo que abra el dev-server).
 
-```bash
-npx serve .
-# o
-npx http-server . -p 8081
+## ⚠️ Problema que surge en este paso
+
+Abre las DevTools y mira el panel **Elements**. Verás:
+
+```html
+<simple-carousel>
+  #shadow-root (open)
+    <div class="carousel">
+      <img src="./images/1.jpg" alt="Carousel Image">
+      ...
 ```
 
-Abre `http://localhost:8081` en el navegador.
+**Todo el contenido del carrusel vive dentro del Shadow DOM.** Eso significa:
 
-## Lo que vamos a mejorar a partir de aquí
+- **Google y otros buscadores no indexan** el contenido (no pueden atravesar shadow roots con facilidad).
+- Los lectores de pantalla ven una caja opaca.
+- No hay forma de que el consumidor del componente inyecte sus propias imágenes sin tocar la clase.
 
-Este carrusel funciona, pero:
+Aquí es donde se queda mucha gente: "ya tengo mi Web Component, ¡funciona!". Pero nos hemos cargado dos cosas importantes: **SEO y accesibilidad del contenido**.
 
-- No es reutilizable: todo está atado al DOM global.
-- Los estilos pueden chocar con los de la página anfitriona.
-- No hay encapsulación: cualquier script de la página puede tocar su estado.
-- Es difícil componer varios carruseles en la misma página.
-
-En el siguiente paso lo convertimos en un **Web Component** con Lit.
+Los siguientes pasos se dedican a resolverlo.
 
 ---
 
