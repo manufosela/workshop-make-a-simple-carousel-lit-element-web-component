@@ -16,13 +16,18 @@
   <body>
     <h1>simple-carousel</h1>
 
-    <!--
-      Las imágenes se pasan como atributo JSON.
-      Lit deserializa el atributo porque la propiedad es de tipo Array.
-    -->
     <simple-carousel
       image-path="./images/"
       images='["1.jpg","2.webp","3.webp","4.jpg","5.webp","6.webp"]'
-    ></simple-carousel>
+    >
+      <ul slot="descriptions">
+        <li>Descripción de la foto 1</li>
+        <li>Descripción de la foto 2</li>
+        <li>Descripción de la foto 3</li>
+        <li>Descripción de la foto 4</li>
+        <li>Descripción de la foto 5</li>
+        <li>Descripción de la foto 6</li>
+      </ul>
+    </simple-carousel>
   </body>
 </html>

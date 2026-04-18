@@ -74,4 +74,12 @@ export const simpleCarouselStyles = css`
   .indicators > span.active {
     background: #4fc355;
   }
+
+  .description {
+    max-width: 600px;
+    margin: 1rem auto;
+    text-align: center;
+    font-size: 1.1rem;
+    color: inherit;
+  }
 `;

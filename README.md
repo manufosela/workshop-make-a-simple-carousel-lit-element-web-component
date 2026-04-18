@@ -1,41 +1,41 @@
-# Paso 2 — Configurable por atributos
+# Paso 3 — Primer `<slot>`: descripciones desde fuera
 
-En paso1 el componente tenía las imágenes hardcodeadas. Aquí lo hacemos **configurable**: las imágenes se pasan al componente desde fuera.
+En paso2 todo el contenido (imágenes) venía por atributos serializados. Aquí damos un paso intermedio: las **descripciones** las pone el consumidor como HTML real, dentro de un `<slot>`.
 
-## Cambios respecto a paso1
+## Cambios respecto a paso2
 
-- Nueva propiedad `imagePath` (atributo `image-path`): ruta base donde viven las imágenes.
-- Nueva propiedad `images` (atributo `images`): array de nombres de fichero.
-- Se añade el getter `numImages` derivado.
-- El método `#src(index)` compone la URL combinando `imagePath` + nombre.
-- Se añade un estado vacío (`No images`) cuando no se pasan imágenes.
+- El consumidor añade un `<ul slot="descriptions">` dentro del `<simple-carousel>`.
+- El componente lee ese contenido con `querySelectorAll` en `connectedCallback()`.
+- Nueva propiedad interna `descriptions` (array).
+- El texto de la descripción actual se muestra debajo del carrusel y también alimenta el `alt` de la imagen.
 
 ## Uso
 
 ```html
 <simple-carousel
   image-path="./images/"
-  images='["1.jpg","2.webp","3.webp","4.jpg","5.webp","6.webp"]'
-></simple-carousel>
+  images='["1.jpg","2.webp","3.webp"]'
+>
+  <ul slot="descriptions">
+    <li>Descripción de la foto 1</li>
+    <li>Descripción de la foto 2</li>
+    <li>Descripción de la foto 3</li>
+  </ul>
+</simple-carousel>
 ```
 
-## ⚠️ El mismo problema sigue ahí (y empeora)
+## Lo que ganamos
 
-Mira el HTML renderizado en el DOM. El atributo `images` es un JSON stringificado. Esto significa:
+- El texto de las descripciones **existe en el HTML del documento**, en el light DOM.
+- Un crawler o un lector de pantalla que no atraviese el shadow root **aún así** ve las descripciones en el DOM principal.
+- El consumidor ya no tiene que pasar datos como strings JSON.
 
-1. **Sin JS, no hay nada.** Si el navegador desactiva JavaScript o el bundle aún no ha cargado, el usuario ve vacío. Ya no es HTML, es una instrucción para un programa.
-2. **Buscadores:** el crawler ve `<simple-carousel>` y un atributo con JSON. No hay `<img>` en el HTML hasta que JS lo renderice dentro del Shadow DOM.
-3. **Accesibilidad:** los lectores de pantalla leen el DOM real. Si no pueden atravesar el shadow root o JS tarda, no hay contenido accesible.
-4. **Copy-paste imposible:** no puedes arrastrar una imagen del carrusel a otro sitio, ni abrirla en nueva pestaña desde el HTML plano.
+## Lo que aún falta
 
-Es decir: hemos mejorado la reutilización del componente (configurable), pero **hemos empeorado la indexabilidad y la resiliencia**. El contenido depende 100% de JS.
+- Las **imágenes** siguen llegando por atributo JSON. Si JS no ejecuta, siguen sin aparecer.
+- Descripciones e imágenes viven en estructuras separadas (un array y una `<ul>`); mantenerlas sincronizadas es frágil.
 
-## Ejercicio opcional
-
-- Convierte `imagePath` en un atributo que acepte rutas relativas y absolutas.
-- ¿Qué pasa si `images` tiene sólo una imagen? ¿Y cero? ¿Y 50?
-
-En el siguiente paso empezamos a usar `<slot>` para que el consumidor inyecte contenido **real** dentro del componente.
+En el paso 4 damos el salto definitivo: **todo** por slot, imágenes y descripciones agrupadas en el DOM.
 
 ---
 
