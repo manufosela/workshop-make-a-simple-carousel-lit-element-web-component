@@ -1,41 +1,52 @@
-# Paso 3 — Primer `<slot>`: descripciones desde fuera
+# Paso 4 — Todo el contenido por `<slot>`
 
-En paso2 todo el contenido (imágenes) venía por atributos serializados. Aquí damos un paso intermedio: las **descripciones** las pone el consumidor como HTML real, dentro de un `<slot>`.
+Este es el paso clave del workshop. **El contenido vive en el Light DOM**, no en un atributo serializado. Se recupera indexabilidad, robustez y accesibilidad.
 
-## Cambios respecto a paso2
+## Cambios respecto a paso3
 
-- El consumidor añade un `<ul slot="descriptions">` dentro del `<simple-carousel>`.
-- El componente lee ese contenido con `querySelectorAll` en `connectedCallback()`.
-- Nueva propiedad interna `descriptions` (array).
-- El texto de la descripción actual se muestra debajo del carrusel y también alimenta el `alt` de la imagen.
+- Desaparecen los atributos `images` e `image-path`.
+- Desaparece el array `descriptions` y el slot `descriptions`.
+- El consumidor pone un único `<ul slot="items">` con un `<li>` por cada imagen, con un `<img>` dentro y su `alt`.
+- El componente lee las imágenes y descripciones del DOM en `connectedCallback()` y construye una sola estructura `items = [{ src, description }]`.
 
 ## Uso
 
 ```html
-<simple-carousel
-  image-path="./images/"
-  images='["1.jpg","2.webp","3.webp"]'
->
-  <ul slot="descriptions">
-    <li>Descripción de la foto 1</li>
-    <li>Descripción de la foto 2</li>
-    <li>Descripción de la foto 3</li>
+<simple-carousel>
+  <ul slot="items">
+    <li><img src="./images/1.jpg" alt="Descripción de la foto 1" /></li>
+    <li><img src="./images/2.webp" alt="Descripción de la foto 2" /></li>
+    <li><img src="./images/3.webp" alt="Descripción de la foto 3" /></li>
   </ul>
 </simple-carousel>
 ```
 
 ## Lo que ganamos
 
-- El texto de las descripciones **existe en el HTML del documento**, en el light DOM.
-- Un crawler o un lector de pantalla que no atraviese el shadow root **aún así** ve las descripciones en el DOM principal.
-- El consumidor ya no tiene que pasar datos como strings JSON.
+- **Indexabilidad (SEO):** el HTML del documento contiene las `<img>` reales con sus `alt`. Google las ve como imágenes indexables.
+- **Degradación elegante:** si JS falla o tarda, el usuario **sigue viendo una lista de imágenes con sus descripciones** en lugar de un hueco vacío.
+- **Accesibilidad:** lectores de pantalla pueden acceder al contenido del light DOM aunque no atraviesen el shadow root.
+- **API semántica:** el consumidor escribe HTML normal. No hay que aprender convenciones de atributo JSON.
+- **Un solo origen de verdad:** cada `<li>` agrupa imagen + descripción; ya no hay dos arrays que mantener sincronizados.
 
-## Lo que aún falta
+## Detalle técnico
 
-- Las **imágenes** siguen llegando por atributo JSON. Si JS no ejecuta, siguen sin aparecer.
-- Descripciones e imágenes viven en estructuras separadas (un array y una `<ul>`); mantenerlas sincronizadas es frágil.
+Dentro del `render()` hay un `<slot name="items">` dentro de un `<div hidden>`:
 
-En el paso 4 damos el salto definitivo: **todo** por slot, imágenes y descripciones agrupadas en el DOM.
+```html
+<div hidden><slot name="items"></slot></div>
+```
+
+¿Por qué? Necesitamos proyectar el `<ul>` en algún slot para que Lit no se queje, pero no queremos mostrar la lista original debajo del carrusel. Está oculto visualmente pero sigue en el árbol accesible si el lector de pantalla lo solicita.
+
+Alternativa: no usar slot, solo leer del light DOM vía `querySelector`. Discutible. Con slot declaramos intención y el desarrollador que usa el componente ve a dónde va su contenido.
+
+## Lo que todavía falta
+
+- Accesibilidad más fina: roles ARIA, navegación por teclado, focus. → paso 5.
+- Autoplay. → paso 6.
+- Tests. → paso 7.
+- Empaquetar y publicar. → paso 8.
 
 ---
 

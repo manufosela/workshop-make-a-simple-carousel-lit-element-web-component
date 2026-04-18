@@ -5,36 +5,34 @@ export class SimpleCarousel extends LitElement {
   static styles = simpleCarouselStyles;
 
   static properties = {
-    imagePath: { type: String, attribute: 'image-path' },
-    images: { type: Array },
-    descriptions: { state: true },
+    items: { state: true },
     currentIndex: { state: true },
   };
 
   constructor() {
     super();
-    this.imagePath = '';
-    this.images = [];
-    this.descriptions = [];
+    this.items = [];
     this.currentIndex = 0;
   }
 
   get numImages() {
-    return this.images.length;
+    return this.items.length;
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this.#readDescriptions();
+    this.#readItems();
   }
 
-  #readDescriptions() {
-    const items = this.querySelectorAll('[slot="descriptions"] li');
-    this.descriptions = Array.from(items, (li) => li.textContent.trim());
-  }
-
-  #src(index) {
-    return `${this.imagePath}${this.images[index]}`;
+  #readItems() {
+    const lis = this.querySelectorAll('ul[slot="items"] > li');
+    this.items = Array.from(lis, (li) => {
+      const img = li.querySelector('img');
+      return {
+        src: img?.getAttribute('src') ?? '',
+        description: (img?.getAttribute('alt') ?? li.textContent).trim(),
+      };
+    });
   }
 
   #show(index) {
@@ -46,18 +44,18 @@ export class SimpleCarousel extends LitElement {
     if (this.numImages === 0) {
       return html`<p>No images</p>`;
     }
-    const currentDescription = this.descriptions[this.currentIndex] ?? '';
+    const current = this.items[this.currentIndex];
     return html`
       <div class="carousel">
         <div class="arrow-left" @click=${() => this.#show(this.currentIndex - 1)}>
           <span class="arrow">&#x2039;</span>
         </div>
-        <img src=${this.#src(this.currentIndex)} alt=${currentDescription} />
+        <img src=${current.src} alt=${current.description} />
         <div class="arrow-right" @click=${() => this.#show(this.currentIndex + 1)}>
           <span class="arrow">&#x203A;</span>
         </div>
         <div class="indicators">
-          ${this.images.map(
+          ${this.items.map(
             (_, i) => html`
               <span
                 class=${i === this.currentIndex ? 'active' : ''}
@@ -67,8 +65,8 @@ export class SimpleCarousel extends LitElement {
           )}
         </div>
       </div>
-      <p class="description">${currentDescription}</p>
-      <div hidden><slot name="descriptions"></slot></div>
+      <p class="description">${current.description}</p>
+      <div hidden><slot name="items"></slot></div>
     `;
   }
 }
